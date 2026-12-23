@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Estadística - Dirección General Judicial</title>
+  <title>Page Modelo</title>
   <style>
     :root {
       --azul: #0c3c61;
@@ -256,7 +256,6 @@
     <header class="encabezado">
       <div>
         <h1>ESTADÍSTICA</h1>
-        <p>Dirección General Judicial · Policía de Misiones</p>
       </div>
       <span class="etiqueta">MÓDULO DE CONSULTAS</span>
     </header>
@@ -268,12 +267,12 @@
           <label for="tipoInforme">TIPO DE INFORME</label>
           <select id="tipoInforme" name="tipoInforme">
             <option value="todos">Todos los servicios</option>
-            <option value="10">INFORME DE CÉDULA DE IDENTIDAD (para extranjero) — Código 10</option>
-            <option value="11">TOMA DE FICHA DACTILOSCÓPICA — Código 11</option>
-            <option value="12">CONSTANCIA DE CÉDULA (para argentino) — Código 12</option>
-            <option value="52">CERTIFICADO DE ANTECEDENTE EXPRESS — Código 52</option>
-            <option value="53">CERTIFICADO DE ANTECEDENTE (24 HS.) — Código 53</option>
-            <option value="59">CONSTANCIA DE INGRESO AL PAÍS (para extranjero) — Código 59</option>
+            <option value="10">INFORME DE CÉDULA DE IDENTIDAD (para extranjero)</option>
+            <option value="11">TOMA DE FICHA DACTILOSCÓPICA</option>
+            <option value="12">CONSTANCIA DE CÉDULA (para argentino)</option>
+            <option value="52">CERTIFICADO DE ANTECEDENTE EXPRESS</option>
+            <option value="53">CERTIFICADO DE ANTECEDENTE (24 HS.)</option>
+            <option value="59">CONSTANCIA DE INGRESO AL PAÍS (para extranjero)</option>
           </select>
         </div>
 
@@ -343,12 +342,10 @@
     <section class="vista-previa" id="vistaPrevia" aria-live="polite">
       <h2>Parámetros seleccionados</h2>
       <div id="resumen"></div>
-      <p style="margin-top:12px;color:#647785">Maqueta demostrativa: la generación real del PDF requiere conectar este
-        formulario con la base de datos del sistema.</p>
+      <p style="margin-top:12px;color:#647785">Maqueta demostrativa igual la generación real del PDF.</p>
     </section>
 
-    <p class="nota">Vista ilustrativa de la interfaz solicitada. Los filtros funcionan localmente; no consulta registros
-      ni se conecta al dominio budaspolmis.net.</p>
+    
   </main>
 
   <script>
