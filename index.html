@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estadística - Dirección General Judicial</title>
+  <style>
+    :root {
+      --azul: #0c3c61;
+      --azul-oscuro: #092b45;
+      --fondo: #eef6f9;
+      --borde: #d5e0e7;
+      --texto: #243746;
+      --muted: #647785;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .contenedor {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .encabezado {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .encabezado h1 {
+      margin: 0;
+      color: var(--azul-oscuro);
+      font-size: 25px;
+    }
+
+    .encabezado p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .etiqueta {
+      white-space: nowrap;
+      background: #dcecf5;
+      color: var(--azul);
+      border-radius: 20px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 5px 18px rgba(9, 43, 69, .06);
+      overflow: hidden;
+    }
+
+    .panel-titulo {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--borde);
+      color: var(--azul-oscuro);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    form {
+      padding: 22px;
+    }
+
+    .grupo {
+      margin-bottom: 20px;
+    }
+
+    label,
+    .subtitulo {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #344d5e;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #c7d5df;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--texto);
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: #4386b2;
+      box-shadow: 0 0 0 3px rgba(67, 134, 178, .13);
+    }
+
+    .opciones-periodo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      padding: 12px 14px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      background: #fbfdfe;
+    }
+
+    .opciones-periodo label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .opciones-periodo input {
+      width: auto;
+      min-height: auto;
+      accent-color: var(--azul);
+    }
+
+    .campos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .campo {
+      min-width: 0;
+    }
+
+    .acciones {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 20px;
+      border-top: 1px solid var(--borde);
+    }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 7px;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primario {
+      background: var(--azul);
+      color: #fff;
+    }
+
+    .primario:hover {
+      background: var(--azul-oscuro);
+    }
+
+    .secundario {
+      background: #fff;
+      color: #435969;
+      border: 1px solid #c7d5df;
+    }
+
+    .nota {
+      margin: 14px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .vista-previa {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px dashed #9bb4c5;
+      border-radius: 8px;
+      background: #f8fbfd;
+    }
+
+    .vista-previa h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--azul-oscuro);
+    }
+
+    .vista-previa p {
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .campos {
+        grid-template-columns: 1fr;
+      }
+
+      .acciones {
+        flex-direction: column-reverse;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .panel {
+        box-shadow: none;
+      }
+
+      .acciones,
+      .nota,
+      .etiqueta {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contenedor">
+    <header class="encabezado">
+      <div>
+        <h1>ESTADÍSTICA</h1>
+        <p>Dirección General Judicial · Policía de Misiones</p>
+      </div>
+      <span class="etiqueta">MÓDULO DE CONSULTAS</span>
+    </header>
+
+    <section class="panel">
+      <div class="panel-titulo">Filtros del informe</div>
+      <form id="formEstadistica">
+        <div class="grupo">
+          <label for="tipoInforme">TIPO DE INFORME</label>
+          <select id="tipoInforme" name="tipoInforme">
+            <option value="todos">Todos los servicios</option>
+            <option value="10">INFORME DE CÉDULA DE IDENTIDAD (para extranjero) — Código 10</option>
+            <option value="11">TOMA DE FICHA DACTILOSCÓPICA — Código 11</option>
+            <option value="12">CONSTANCIA DE CÉDULA (para argentino) — Código 12</option>
+            <option value="52">CERTIFICADO DE ANTECEDENTE EXPRESS — Código 52</option>
+            <option value="53">CERTIFICADO DE ANTECEDENTE (24 HS.) — Código 53</option>
+            <option value="59">CONSTANCIA DE INGRESO AL PAÍS (para extranjero) — Código 59</option>
+          </select>
+        </div>
+
+        <div class="grupo">
+          <span class="subtitulo">TIPO DE PERÍODO</span>
+          <div class="opciones-periodo">
+            <label><input type="radio" name="tipoPeriodo" value="fecha" checked> Fecha desde / hasta</label>
+            <label><input type="radio" name="tipoPeriodo" value="mes"> Mes / año desde / hasta</label>
+            <label><input type="radio" name="tipoPeriodo" value="anio"> Año desde / hasta</label>
+          </div>
+        </div>
+
+        <div class="grupo" id="camposFecha">
+          <div class="campos">
+            <div class="campo">
+              <label for="fechaDesde">FECHA DESDE</label>
+              <input type="date" id="fechaDesde" name="fechaDesde">
+            </div>
+            <div class="campo">
+              <label for="fechaHasta">FECHA HASTA</label>
+              <input type="date" id="fechaHasta" name="fechaHasta">
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo" id="camposMes" hidden>
+          <div class="campos">
+            <div class="campo">
+              <label for="mesDesde">MES DESDE</label>
+              <select id="mesDesde" name="mesDesde"></select>
+            </div>
+            <div class="campo">
+              <label for="anioDesdeMes">AÑO DESDE</label>
+              <input type="number" id="anioDesdeMes" name="anioDesdeMes" min="2000" max="2100" placeholder="Ej. 2025">
+            </div>
+            <div class="campo">
+              <label for="mesHasta">MES HASTA</label>
+              <select id="mesHasta" name="mesHasta"></select>
+            </div>
+            <div class="campo">
+              <label for="anioHastaMes">AÑO HASTA</label>
+              <input type="number" id="anioHastaMes" name="anioHastaMes" min="2000" max="2100" placeholder="Ej. 2026">
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo" id="camposAnio" hidden>
+          <div class="campos">
+            <div class="campo">
+              <label for="anioDesde">AÑO DESDE</label>
+              <input type="number" id="anioDesde" name="anioDesde" min="2000" max="2100" placeholder="Ej. 2024">
+            </div>
+            <div class="campo">
+              <label for="anioHasta">AÑO HASTA</label>
+              <input type="number" id="anioHasta" name="anioHasta" min="2000" max="2100" placeholder="Ej. 2026">
+            </div>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <button type="reset" class="secundario">LIMPIAR FILTROS</button>
+          <button type="submit" class="primario">GENERAR INFORME PDF</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="vista-previa" id="vistaPrevia" aria-live="polite">
+      <h2>Parámetros seleccionados</h2>
+      <div id="resumen"></div>
+      <p style="margin-top:12px;color:#647785">Maqueta demostrativa: la generación real del PDF requiere conectar este
+        formulario con la base de datos del sistema.</p>
+    </section>
+
+    <p class="nota">Vista ilustrativa de la interfaz solicitada. Los filtros funcionan localmente; no consulta registros
+      ni se conecta al dominio budaspolmis.net.</p>
+  </main>
+
+  <script>
+    const formulario = document.getElementById('formEstadistica');
+    const grupos = {
+      fecha: document.getElementById('camposFecha'),
+      mes: document.getElementById('camposMes'),
+      anio: document.getElementById('camposAnio')
+    };
+    const nombresMeses = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function cargarMeses(id) {
+      const selector = document.getElementById(id);
+      selector.innerHTML = '<option value="">Seleccionar mes</option>';
+      nombresMeses.forEach((mes, indice) => {
+        const opcion = document.createElement('option');
+        opcion.value = String(indice + 1).padStart(2, '0');
+        opcion.textContent = mes;
+        selector.appendChild(opcion);
+      });
+    }
+    cargarMeses('mesDesde');
+    cargarMeses('mesHasta');
+
+    function actualizarPeriodo() {
+      const seleccionado = formulario.querySelector('input[name="tipoPeriodo"]:checked').value;
+      Object.entries(grupos).forEach(([tipo, elemento]) => {
+        elemento.hidden = tipo !== seleccionado;
+      });
+    }
+    formulario.querySelectorAll('input[name="tipoPeriodo"]').forEach(radio => {
+      radio.addEventListener('change', actualizarPeriodo);
+    });
+
+    formulario.addEventListener('submit', event => {
+      event.preventDefault();
+      const servicio = document.getElementById('tipoInforme');
+      const periodo = formulario.querySelector('input[name="tipoPeriodo"]:checked').value;
+      const opcion = servicio.options[servicio.selectedIndex].text;
+      let detalle = '';
+
+      if (periodo === 'fecha') {
+        detalle = `Fecha desde: ${document.getElementById('fechaDesde').value || 'Sin seleccionar'}<br>Fecha hasta: ${document.getElementById('fechaHasta').value || 'Sin seleccionar'}`;
+      } else if (periodo === 'mes') {
+        const mesD = document.getElementById('mesDesde');
+        const mesH = document.getElementById('mesHasta');
+        detalle = `Desde: ${mesD.options[mesD.selectedIndex].text} / ${document.getElementById('anioDesdeMes').value || '—'}<br>Hasta: ${mesH.options[mesH.selectedIndex].text} / ${document.getElementById('anioHastaMes').value || '—'}`;
+      } else {
+        detalle = `Año desde: ${document.getElementById('anioDesde').value || 'Sin seleccionar'}<br>Año hasta: ${document.getElementById('anioHasta').value || 'Sin seleccionar'}`;
+      }
+
+      document.getElementById('resumen').innerHTML =
+        `<p><strong>Tipo de informe:</strong> ${opcion}</p><p><strong>Tipo de período:</strong> ${periodo === 'fecha' ? 'Fecha desde / hasta' : periodo === 'mes' ? 'Mes / año desde / hasta' : 'Año desde / hasta'}</p><p>${detalle}</p>`;
+      document.getElementById('vistaPrevia').style.display = 'block';
+    });
+
+    formulario.addEventListener('reset', () => {
+      setTimeout(() => {
+        actualizarPeriodo();
+        document.getElementById('vistaPrevia').style.display = 'none';
+      }, 0);
+    });
+  </script>
+</body>
+
+</html>
