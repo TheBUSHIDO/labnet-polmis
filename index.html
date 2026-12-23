@@ -46,12 +46,6 @@
       font-size: 25px;
     }
 
-    .encabezado p {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
     .etiqueta {
       white-space: nowrap;
       background: #dcecf5;
@@ -182,31 +176,89 @@
       border: 1px solid #c7d5df;
     }
 
-    .nota {
-      margin: 14px 2px 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .vista-previa {
+    .planilla-resultado {
       display: none;
-      margin-top: 18px;
-      padding: 16px;
-      border: 1px dashed #9bb4c5;
-      border-radius: 8px;
-      background: #f8fbfd;
+      margin-top: 22px;
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 5px 18px rgba(9, 43, 69, .06);
+      padding: 28px 24px;
     }
 
-    .vista-previa h2 {
-      margin: 0 0 8px;
+    .planilla-cabecera {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .planilla-cabecera h2 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0.4px;
+      color: #161b20;
+      text-transform: uppercase;
+    }
+
+    .planilla-cabecera .periodo-texto {
+      margin-top: 8px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .tabla-wrap {
+      overflow-x: auto;
+    }
+
+    table.planilla {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #8ea2b1;
       font-size: 15px;
-      color: var(--azul-oscuro);
     }
 
-    .vista-previa p {
-      margin: 4px 0;
-      font-size: 13px;
+    table.planilla th {
+      background: var(--azul);
+      color: #fff;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 14px 12px;
+      border: 1px solid #8ea2b1;
+      text-align: center;
+    }
+
+    table.planilla td {
+      padding: 13px 12px;
+      border: 1px solid #b5c5d1;
+      text-align: center;
+      color: #1f2d38;
+    }
+
+    table.planilla tbody tr:nth-child(odd) {
+      background: #ffffff;
+    }
+
+    table.planilla tbody tr:nth-child(even) {
+      background: #f4f7f9;
+    }
+
+    table.planilla tr.total-general td {
+      background: #e1eaef;
+      font-weight: 700;
+      color: #11181d;
+    }
+
+    .planilla-acciones {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .planilla-meta {
+      font-size: 12px;
+      color: var(--muted);
     }
 
     @media (max-width: 600px) {
@@ -223,8 +275,10 @@
         grid-template-columns: 1fr;
       }
 
-      .acciones {
+      .acciones,
+      .planilla-acciones {
         flex-direction: column-reverse;
+        align-items: stretch;
       }
 
       button {
@@ -238,14 +292,19 @@
         padding: 0;
       }
 
-      .panel {
-        box-shadow: none;
-      }
-
-      .acciones,
-      .nota,
+      .encabezado,
+      .panel,
+      .planilla-acciones,
       .etiqueta {
         display: none;
+      }
+
+      .planilla-resultado {
+        display: block !important;
+        margin-top: 0;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
       }
     }
   </style>
@@ -339,17 +398,36 @@
       </form>
     </section>
 
-    <section class="vista-previa" id="vistaPrevia" aria-live="polite">
-      <h2>Parámetros seleccionados</h2>
-      <div id="resumen"></div>
-      <p style="margin-top:12px;color:#647785">Maqueta demostrativa igual la generación real del PDF.</p>
-    </section>
+    <section class="planilla-resultado" id="planillaResultado" aria-live="polite">
+      <div class="planilla-cabecera">
+        <h2 id="tituloPlanilla">INFORME DE CÉDULAS</h2>
+        <div class="periodo-texto" id="subtituloPeriodo">Período: 2024 - 2026</div>
+      </div>
 
-    
+      <div class="tabla-wrap">
+        <table class="planilla">
+          <thead>
+            <tr>
+              <th id="colPeriodo">AÑO</th>
+              <th id="colCantidad">CANTIDAD DE CÉDULAS</th>
+              <th id="colPrecio">SUMATORIA POR PRECIO</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoPlanilla"></tbody>
+        </table>
+      </div>
+
+      <div class="planilla-acciones">
+        <span class="planilla-meta" id="metaPlanilla"></span>
+        <button type="button" class="primario" id="btnImprimir">IMPRIMIR / GUARDAR PDF</button>
+      </div>
+    </section>
   </main>
 
   <script>
     const formulario = document.getElementById('formEstadistica');
+    const planillaResultado = document.getElementById('planillaResultado');
+    const cuerpoPlanilla = document.getElementById('cuerpoPlanilla');
     const grupos = {
       fecha: document.getElementById('camposFecha'),
       mes: document.getElementById('camposMes'),
@@ -359,6 +437,26 @@
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ];
+
+    // Precios exactos por trámite / servicio
+    const PRECIOS_SERVICIOS = {
+      '10': 18000, // INFORME DE CÉDULA DE IDENTIDAD (para extranjero)
+      '11': 12000, // TOMA DE FICHA DACTILOSCÓPICA
+      '12': 18000, // CONSTANCIA DE CÉDULA (para argentino)
+      '52': 12000, // CERTIFICADO DE ANTECEDENTE EXPRESS
+      '53': 10000, // CERTIFICADO DE ANTECEDENTE (24 HS.)
+      '59': 18000  // CONSTANCIA DE INGRESO AL PAÍS (para extranjero)
+    };
+
+    // Cantidades anuales de ejemplo (reemplazables por datos de API/BD)
+    const DATOS_ANIO = {
+      '10': { 2024: 46, 2025: 38, 2026: 23 },
+      '11': { 2024: 120, 2025: 134, 2026: 95 },
+      '12': { 2024: 80, 2025: 72, 2026: 61 },
+      '52': { 2024: 54, 2025: 68, 2026: 49 },
+      '53': { 2024: 91, 2025: 84, 2026: 70 },
+      '59': { 2024: 33, 2025: 40, 2026: 29 }
+    };
 
     function cargarMeses(id) {
       const selector = document.getElementById(id);
@@ -383,32 +481,185 @@
       radio.addEventListener('change', actualizarPeriodo);
     });
 
-    formulario.addEventListener('submit', event => {
-      event.preventDefault();
-      const servicio = document.getElementById('tipoInforme');
-      const periodo = formulario.querySelector('input[name="tipoPeriodo"]:checked').value;
-      const opcion = servicio.options[servicio.selectedIndex].text;
-      let detalle = '';
+    function formatearMoneda(valor) {
+      return new Intl.NumberFormat('es-AR', {
+        style: 'currency',
+        currency: 'ARS',
+        maximumFractionDigits: 0
+      }).format(valor);
+    }
 
-      if (periodo === 'fecha') {
-        detalle = `Fecha desde: ${document.getElementById('fechaDesde').value || 'Sin seleccionar'}<br>Fecha hasta: ${document.getElementById('fechaHasta').value || 'Sin seleccionar'}`;
-      } else if (periodo === 'mes') {
-        const mesD = document.getElementById('mesDesde');
-        const mesH = document.getElementById('mesHasta');
-        detalle = `Desde: ${mesD.options[mesD.selectedIndex].text} / ${document.getElementById('anioDesdeMes').value || '—'}<br>Hasta: ${mesH.options[mesH.selectedIndex].text} / ${document.getElementById('anioHastaMes').value || '—'}`;
-      } else {
-        detalle = `Año desde: ${document.getElementById('anioDesde').value || 'Sin seleccionar'}<br>Año hasta: ${document.getElementById('anioHasta').value || 'Sin seleccionar'}`;
+    function calcularSubtotalPeriodo(codigoInforme, anio, multiplicador = 1, offset = 0) {
+      if (codigoInforme === 'todos') {
+        return Object.keys(PRECIOS_SERVICIOS).reduce((acc, cod) => {
+          const base = DATOS_ANIO[cod]?.[anio] ?? 30;
+          const cant = Math.max(1, Math.round(base * multiplicador) + offset);
+          return acc + (cant * PRECIOS_SERVICIOS[cod]);
+        }, 0);
+      }
+      const base = DATOS_ANIO[codigoInforme]?.[anio] ?? ((anio * 17 + Number(codigoInforme)) % 60 + 15);
+      const cant = Math.max(1, Math.round(base * multiplicador) + offset);
+      return cant * PRECIOS_SERVICIOS[codigoInforme];
+    }
+
+    function calcularCantidadPeriodo(codigoInforme, anio, multiplicador = 1, offset = 0) {
+      if (codigoInforme === 'todos') {
+        return Object.keys(PRECIOS_SERVICIOS).reduce((acc, cod) => {
+          const base = DATOS_ANIO[cod]?.[anio] ?? 30;
+          return acc + Math.max(1, Math.round(base * multiplicador) + offset);
+        }, 0);
+      }
+      const base = DATOS_ANIO[codigoInforme]?.[anio] ?? ((anio * 17 + Number(codigoInforme)) % 60 + 15);
+      return Math.max(1, Math.round(base * multiplicador) + offset);
+    }
+
+    function construirFilas(codigoInforme, tipoPeriodo) {
+      const filas = [];
+
+      if (tipoPeriodo === 'anio') {
+        const desde = parseInt(document.getElementById('anioDesde').value, 10) || 2024;
+        const hasta = parseInt(document.getElementById('anioHasta').value, 10) || 2026;
+        const inicio = Math.min(desde, hasta);
+        const fin = Math.max(desde, hasta);
+
+        for (let anio = inicio; anio <= fin; anio++) {
+          filas.push({
+            etiqueta: String(anio),
+            cantidad: calcularCantidadPeriodo(codigoInforme, anio, 1, 0),
+            subtotal: calcularSubtotalPeriodo(codigoInforme, anio, 1, 0)
+          });
+        }
+
+        return {
+          colPeriodo: 'AÑO',
+          subtitulo: `Período: ${inicio} - ${fin}`,
+          filas
+        };
       }
 
-      document.getElementById('resumen').innerHTML =
-        `<p><strong>Tipo de informe:</strong> ${opcion}</p><p><strong>Tipo de período:</strong> ${periodo === 'fecha' ? 'Fecha desde / hasta' : periodo === 'mes' ? 'Mes / año desde / hasta' : 'Año desde / hasta'}</p><p>${detalle}</p>`;
-      document.getElementById('vistaPrevia').style.display = 'block';
+      if (tipoPeriodo === 'mes') {
+        const mDesde = parseInt(document.getElementById('mesDesde').value, 10) || 1;
+        const aDesde = parseInt(document.getElementById('anioDesdeMes').value, 10) || 2026;
+        const mHasta = parseInt(document.getElementById('mesHasta').value, 10) || 3;
+        const aHasta = parseInt(document.getElementById('anioHastaMes').value, 10) || 2026;
+
+        let idxActual = aDesde * 12 + (mDesde - 1);
+        const idxFin = aHasta * 12 + (mHasta - 1);
+        const paso = idxActual <= idxFin ? 1 : -1;
+        let guard = 0;
+
+        while (guard < 36) {
+          const anio = Math.floor(idxActual / 12);
+          const mesIdx = idxActual % 12;
+          const offset = (mesIdx + guard) % 5;
+
+          filas.push({
+            etiqueta: `${nombresMeses[mesIdx]} ${anio}`,
+            cantidad: calcularCantidadPeriodo(codigoInforme, anio, 1 / 12, offset),
+            subtotal: calcularSubtotalPeriodo(codigoInforme, anio, 1 / 12, offset)
+          });
+
+          if (idxActual === idxFin) break;
+          idxActual += paso;
+          guard++;
+        }
+
+        return {
+          colPeriodo: 'MES / AÑO',
+          subtitulo: `Período: ${nombresMeses[mDesde - 1]} ${aDesde} - ${nombresMeses[mHasta - 1]} ${aHasta}`,
+          filas
+        };
+      }
+
+      const fDesde = document.getElementById('fechaDesde').value || '2026-01-01';
+      const fHasta = document.getElementById('fechaHasta').value || '2026-01-05';
+      const d1 = new Date(fDesde + 'T00:00:00');
+      const d2 = new Date(fHasta + 'T00:00:00');
+      const inicio = d1 <= d2 ? d1 : d2;
+      const fin = d1 <= d2 ? d2 : d1;
+
+      const cursor = new Date(inicio);
+      let guard = 0;
+      while (cursor <= fin && guard < 31) {
+        const anio = cursor.getFullYear();
+        const offset = (cursor.getDate() + guard) % 6;
+
+        filas.push({
+          etiqueta: cursor.toLocaleDateString('es-AR'),
+          cantidad: calcularCantidadPeriodo(codigoInforme, anio, 1 / 30, offset),
+          subtotal: calcularSubtotalPeriodo(codigoInforme, anio, 1 / 30, offset)
+        });
+        cursor.setDate(cursor.getDate() + 1);
+        guard++;
+      }
+
+      return {
+        colPeriodo: 'FECHA',
+        subtitulo: `Período: ${inicio.toLocaleDateString('es-AR')} - ${fin.toLocaleDateString('es-AR')}`,
+        filas
+      };
+    }
+
+    formulario.addEventListener('submit', event => {
+      event.preventDefault();
+
+      const selectInforme = document.getElementById('tipoInforme');
+      const codigoInforme = selectInforme.value;
+      const textoInforme = selectInforme.options[selectInforme.selectedIndex].text;
+      const tipoPeriodo = formulario.querySelector('input[name="tipoPeriodo"]:checked').value;
+
+      const { colPeriodo, subtitulo, filas } = construirFilas(codigoInforme, tipoPeriodo);
+
+      document.getElementById('tituloPlanilla').textContent =
+        codigoInforme === 'todos' ? 'INFORME GENERAL DE SERVICIOS' : textoInforme;
+      document.getElementById('subtituloPeriodo').textContent = subtitulo;
+      document.getElementById('colPeriodo').textContent = colPeriodo;
+      document.getElementById('colCantidad').textContent =
+        codigoInforme === 'todos' ? 'CANTIDAD DE SERVICIOS' : 'CANTIDAD DE REGISTROS';
+
+      let totalCantidad = 0;
+      let totalPrecio = 0;
+
+      cuerpoPlanilla.innerHTML = filas.map(fila => {
+        totalCantidad += fila.cantidad;
+        totalPrecio += fila.subtotal;
+        return `
+          <tr>
+            <td>${fila.etiqueta}</td>
+            <td>${fila.cantidad}</td>
+            <td>${formatearMoneda(fila.subtotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      cuerpoPlanilla.innerHTML += `
+        <tr class="total-general">
+          <td>TOTAL GENERAL</td>
+          <td>${totalCantidad}</td>
+          <td>${formatearMoneda(totalPrecio)}</td>
+        </tr>
+      `;
+
+      const precioInfo = codigoInforme === 'todos'
+        ? 'Suma ponderada por tarifa oficial de cada trámite'
+        : `Valor unitario: ${formatearMoneda(PRECIOS_SERVICIOS[codigoInforme])}`;
+
+      document.getElementById('metaPlanilla').textContent =
+        `Informe: ${textoInforme} | ${precioInfo}`;
+
+      planillaResultado.style.display = 'block';
+      planillaResultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('btnImprimir').addEventListener('click', () => {
+      window.print();
     });
 
     formulario.addEventListener('reset', () => {
       setTimeout(() => {
         actualizarPeriodo();
-        document.getElementById('vistaPrevia').style.display = 'none';
+        planillaResultado.style.display = 'none';
+        cuerpoPlanilla.innerHTML = '';
       }, 0);
     });
   </script>
